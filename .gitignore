@@ -12,3 +12,6 @@
 # Archivos del sistema en macOS
 .DS_Store
 .vscode/
+
+# Guía del laboratorio (documento del docente)
+Laboratorio_Mensajero_WebRTC_UTP.docx

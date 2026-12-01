@@ -1,0 +1,287 @@
+\documentclass[11pt,letterpaper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish,es-tabla,shorthands=off]{babel}
+\usepackage{lmodern}
+\usepackage[margin=2.1cm,top=2.3cm,bottom=2.3cm,headheight=15pt]{geometry}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage{parskip}
+\usepackage{caption}
+\usepackage{tcolorbox}
+\usepackage{hyperref}
+
+\definecolor{tinta}{HTML}{172632}
+\definecolor{acento}{HTML}{1F5C7A}
+\definecolor{pizarra}{HTML}{4B606E}
+\definecolor{fondo}{HTML}{F4F7F9}
+\definecolor{borde}{HTML}{C7D5DE}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=acento,
+  urlcolor=acento,
+  pdftitle={Documento final: Mensajero distribuido con WebRTC},
+  pdfauthor={David Leonardo Aguirre S}
+}
+
+\renewcommand{\familydefault}{\sfdefault}
+\color{tinta}
+
+\titleformat{\section}{\large\bfseries\color{acento}}{\thesection.}{0.5em}{}[\vspace{2pt}\color{borde}\titlerule]
+\titleformat{\subsection}{\normalsize\bfseries\color{tinta}}{\thesubsection}{0.5em}{}
+\titlespacing*{\section}{0pt}{13pt}{6pt}
+\titlespacing*{\subsection}{0pt}{8pt}{3pt}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\footnotesize\color{pizarra}Universidad Tecnológica de Pereira · Sistemas Distribuidos}
+\fancyhead[R]{\footnotesize\color{pizarra}Documento final · Mensajero WebRTC}
+\fancyfoot[C]{\footnotesize\color{pizarra}\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{borde}\leaders\hrule height \headrulewidth\hfill}}
+
+\captionsetup{font={small,color=pizarra},labelfont=bf}
+\setlist[itemize]{leftmargin=1.4em,itemsep=2pt,topsep=3pt}
+\setlist[enumerate]{leftmargin=1.6em,itemsep=2pt,topsep=3pt}
+
+\newtcolorbox{caja}[1]{
+  colback=fondo,
+  colframe=borde,
+  coltitle=acento,
+  fonttitle=\bfseries\small,
+  title=#1,
+  boxrule=0.6pt,
+  arc=3pt,
+  left=8pt,
+  right=8pt,
+  top=5pt,
+  bottom=5pt
+}
+
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+
+\begin{document}
+
+% ==================== PORTADA / ENCABEZADO ====================
+\thispagestyle{empty}
+\begin{tcolorbox}[colback=acento,colframe=acento,arc=4pt,left=14pt,right=14pt,top=14pt,bottom=14pt]
+  {\color{white}\small\bfseries UNIVERSIDAD TECNOLÓGICA DE PEREIRA · SISTEMAS DISTRIBUIDOS}\\[4pt]
+  {\color{white}\LARGE\bfseries Documento Final: Mensajero Distribuido con WebRTC}\\[4pt]
+  {\color{white}\normalsize Manual Técnico, Manual de Usuario y Explicación de la Arquitectura}
+\end{tcolorbox}
+
+\vspace{6pt}
+\renewcommand{\arraystretch}{1.25}
+\begin{tabularx}{\textwidth}{L{3.8cm} Y}
+  \toprule
+  \textbf{Estudiante} & Leonardo Aguirre \\
+  \textbf{Asignatura} & Sistemas Distribuidos — Laboratorio Mensajero WebRTC \\
+  \textbf{Fecha de entrega} & 30 de noviembre de 2026 \\
+  \textbf{Entorno base} & macOS (Apple Silicon) con Docker Desktop, Node.js 22 Alpine, Caddy 2 y cliente web nativo \\
+  \textbf{Video de demostración} & \textit{Enlace publicado en el archivo \texttt{README.md} del repositorio} \\
+  \bottomrule
+\end{tabularx}
+
+\vspace{8pt}
+\begin{caja}{Resumen ejecutivo}
+Este documento consolida la entrega final del laboratorio \textbf{Mensajero WebRTC}. Presenta el manual técnico paso a paso de la implementación en contenedores Docker, el manual de usuario con operación y manejo de errores, y la explicación completa del diseño final junto con los diagramas UML actualizados, los cambios aplicados frente a la propuesta de Fase~1 y la resolución de las incidencias técnicas encontradas durante las pruebas.
+\end{caja}
+
+\tableofcontents
+\newpage
+
+% ==================== PARTE 1: MANUAL TECNICO ====================
+\section{Manual técnico}
+
+El sistema implementa un mensajero distribuido de dos nodos (\texttt{nodo-a} y \texttt{nodo-b}) ejecutados en contenedores independientes sobre una red privada de Docker (\texttt{red-mensajero}), expuestos mediante un proxy inverso (\texttt{proxy} con Caddy~2). Cada nodo sirve la aplicación web (\texttt{public/index.html}) y gestiona la señalización por WebSocket; una vez negociada la sesión WebRTC, el chat, el control de llamada, la videollamada y la transferencia de archivos viajan directamente de extremo a extremo entre los navegadores.
+
+\subsection{Estructura final del repositorio}
+
+\begin{itemize}
+  \item \texttt{Dockerfile}, \texttt{docker-compose.yml}, \texttt{Caddyfile}: empaquetado de imagen Node.js, orquestación de \texttt{nodo-a}, \texttt{nodo-b} y \texttt{proxy}, red interna y TLS local.
+  \item \texttt{servidor.js}, \texttt{package.json}, \texttt{package-lock.json}: servidor HTTP estático y servidor WebSocket de señalización (\texttt{/ws} para navegador o consola, \texttt{/peer} para enlace interno entre nodos).
+  \item \texttt{cliente.js}: cliente de consola utilizado en la Fase~2 para validar la comunicación directa entre nodos por nombre de servicio.
+  \item \texttt{public/index.html}: interfaz web en HTML, CSS y JavaScript nativos (sin frameworks) con chat, presencia, videollamada bidireccional y transferencia de archivos verificada con SHA-256.
+  \item \texttt{docs/}: informe de Fase~1, este documento final, fuentes UML en \texttt{docs/uml/}, figuras exportadas en \texttt{docs/figuras/} y evidencias en \texttt{docs/evidencias/}.
+\end{itemize}
+
+\subsection{Paso 1: Imagen reproducible con Dockerfile}
+
+La imagen \texttt{mensajero-webrtc:local} se construye sobre \texttt{node:22-alpine} copiando primero \texttt{package.json} y \texttt{package-lock.json}, instalando únicamente dependencias de producción con \texttt{npm ci --omit=dev} (\texttt{ws} 8.18.0), copiando \texttt{servidor.js}, \texttt{cliente.js} y \texttt{public/}, exponiendo el puerto interno \texttt{3000} y ejecutando el proceso bajo el usuario sin privilegios \texttt{USER node}.
+
+\subsection{Paso 2: Red privada, contenedores y proxy TLS}
+
+El archivo \texttt{docker-compose.yml} define la red \texttt{red-mensajero} (controlador \texttt{bridge}) y tres servicios:
+
+\begin{itemize}
+  \item \texttt{nodo-a} y \texttt{nodo-b}: comparten la imagen \texttt{mensajero-webrtc:local} (ambos con \texttt{build: .} para garantizar arranque limpio sin condiciones de carrera). \texttt{nodo-a} recibe \texttt{PEER\_URL=ws://nodo-b:3000/peer}, resolviendo al vecino mediante el DNS interno de Docker.
+  \item \texttt{proxy} (\texttt{caddy:2-alpine}): publica \texttt{127.0.0.1:8080:80} para acceso HTTP local en el anfitrión y \texttt{8443:443} para acceso HTTPS desde la LAN/hotspot. La IP se parametriza con \texttt{LAN\_IP: "\$\{LAN\_IP:-192.168.101.7\}"} y el volumen \texttt{caddy\_data} persiste la autoridad certificadora interna.
+  \item \texttt{Caddyfile}: enruta \texttt{/a/*} hacia \texttt{nodo-a:3000} y \texttt{/b/*} hacia \texttt{nodo-b:3000} retirando el prefijo, y bloquea con HTTP~404 cualquier acceso externo a \texttt{/a/peer} y \texttt{/b/peer}.
+\end{itemize}
+
+\subsection{Paso 3: Señalización y prueba entre nodos (Fase 2)}
+
+Cada instancia de \texttt{servidor.js} mantiene dos rutas WebSocket con límite \texttt{maxPayload: 65536}: \texttt{/peer} (enlace persistente entre \texttt{nodo-a} y \texttt{nodo-b} con reconexión automática cada 2~segundos) y \texttt{/ws} (conexión del navegador con subprotocolo \texttt{mensajero-webrtc} o de la consola \texttt{cliente.js}). Al conectar un navegador, el servidor envía \texttt{\{type: "welcome", payload: \{nodeId, remoteId, initiator\}\}} y notifica la presencia del otro participante (\texttt{presence}).
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.92\textwidth]{evidencias/logs-evidencia-fase-2.png}
+  \caption{Evidencia de Fase~2: intercambio de mensajes de prueba por consola entre \texttt{nodo-a} y \texttt{nodo-b} a través de la red privada \texttt{red-mensajero}.}
+\end{figure}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.92\textwidth]{evidencias/evidencia-senalizacion-docker.png}
+  \caption{Arranque con \texttt{docker compose up --build -d} y logs de \texttt{nodo-a} y \texttt{nodo-b} confirmando enlace activo e intercambio de \texttt{offer}, \texttt{answer} y candidatos \texttt{ice}.}
+\end{figure}
+
+\subsection{Paso 4: Chat, videollamada y archivos en WebRTC (Fase 3)}
+
+El cliente web (\texttt{public/index.html}) crea la conexión \texttt{RTCPeerConnection} con respaldo STUN (\texttt{stun:stun.l.google.com:19302}). Solo el nodo marcado como \texttt{initiator} genera ofertas SDP; si el usuario inicia desde el otro extremo, envía \texttt{data-request} para que el iniciador cree la oferta.
+
+\begin{itemize}
+  \item \textbf{Chat y control de llamada:} viajan por el \texttt{RTCDataChannel} llamado \texttt{"chat"}. Los mensajes distinguen \texttt{tipo: "chat"} y \texttt{tipo: "llamada"} (\texttt{invitar}, \texttt{aceptar}, \texttt{rechazar}, \texttt{colgar}).
+  \item \textbf{Videollamada sin renegociación SDP:} en la oferta inicial se pre-reservan dos transceptores \texttt{sendrecv} (\texttt{audio} y \texttt{video}). Al iniciar o aceptar una llamada se solicita \texttt{getUserMedia(\{audio: true, video: true\})} y se inyectan las pistas con \texttt{transceptor.sender.replaceTrack(pista)}. Al silenciar micrófono o apagar cámara se alterna \texttt{pista.enabled}. Al colgar se ejecuta \texttt{sender.replaceTrack(null)}, se detienen las pistas locales y se oculta el video remoto para evitar un fotograma congelado.
+  \item \textbf{Transferencia de archivos:} usa el \texttt{RTCDataChannel} ordenado \texttt{"archivos"} (\texttt{binaryType = "arraybuffer"}). Antes de enviar se calcula el resumen SHA-256 con \texttt{crypto.subtle.digest}, se envía la cabecera \texttt{inicio}, luego fragmentos de hasta 16~KiB respetando \texttt{par.sctp.maxMessageSize} y contrapresión (\texttt{bufferedAmount < 256 KiB}, umbral bajo de 64~KiB), y finalmente \texttt{fin}. El receptor reconstruye el \texttt{Blob}, valida tamaño exacto y SHA-256, publica vista previa/descarga y responde \texttt{confirmado} o \texttt{error}.
+\end{itemize}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.95\textwidth]{evidencias/evidencia-chat-webrtc.png}
+  \caption{Chat WebRTC bidireccional activo entre \texttt{nodo-a} (\texttt{localhost:8080/a/}) y \texttt{nodo-b} (\texttt{localhost:8080/b/}).}
+\end{figure}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.95\textwidth]{evidencias/evidencia-archivos-20mib.png}
+  \caption{Transferencia verificada por SHA-256 de un archivo binario de 20~MiB (20\,971\,520~bytes) y de una imagen PNG con vista previa y descarga.}
+\end{figure}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.95\textwidth]{evidencias/evidencia-videollamada-archivos.png}
+  \caption{Videollamada bidireccional activa en paralelo con transferencias verificadas de archivos PDF e imagen JPG.}
+\end{figure}
+
+\newpage
+% ==================== PARTE 2: MANUAL DE USUARIO ====================
+\section{Manual de usuario}
+
+\subsection{Requisitos previos y arranque}
+
+\begin{enumerate}
+  \item Instalar \textbf{Docker Desktop} (o Docker Engine con el complemento \texttt{compose}) y un navegador moderno (Chrome, Brave, Edge o Firefox).
+  \item Para pruebas en \textbf{un solo equipo} (sin certificados):
+    \begin{itemize}
+      \item Ejecutar \texttt{docker compose up --build -d} en la raíz del repositorio.
+      \item Abrir \texttt{http://localhost:8080/a/} en una pestaña y \texttt{http://localhost:8080/b/} en otra.
+    \end{itemize}
+  \item Para pruebas en \textbf{dos dispositivos} (por ejemplo Mac y Android en la misma Wi-Fi o hotspot privado del celular):
+    \begin{itemize}
+      \item Consultar la IPv4 del equipo anfitrión y arrancar con \texttt{LAN\_IP=<IP-ANFITRION> docker compose up --build -d}.
+      \item Instalar una única vez la CA local de Caddy en Android extrayendo \texttt{root.crt} desde el contenedor \texttt{proxy} (\texttt{/data/caddy/pki/authorities/local/root.crt}) e importándola en \textit{Ajustes $\rightarrow$ Seguridad $\rightarrow$ Certificados de CA}. No usar \texttt{docker compose down -v} para conservar dicha CA.
+      \item Abrir \texttt{http://localhost:8080/a/} en el Mac y \texttt{https://<IP-ANFITRION>:8443/b/} en Android.
+    \end{itemize}
+\end{enumerate}
+
+\subsection{Guía de uso paso a paso}
+
+\begin{enumerate}
+  \item \textbf{Verificar presencia y conectar:} al cargar ambas páginas, el indicador superior mostrará \textit{«Señalización conectada a nodo-a/b»} y \textit{«Otro participante conectado»}. En cualquiera de los dos extremos pulsar \textbf{Conectar chat WebRTC}. Cuando aparezca \textit{«Chat WebRTC conectado»}, se habilitarán el chat, la videollamada y los archivos.
+  \item \textbf{Enviar mensajes de chat:} escribir en el campo \textit{Mensaje} y pulsar \textbf{Enviar}. Los mensajes aparecen en orden cronológico en ambos extremos distinguiendo \textit{Yo} y \textit{Otro usuario}.
+  \item \textbf{Realizar una videollamada:} pulsar \textbf{Llamar} y conceder permisos de cámara y micrófono. En el otro extremo aparecerán los botones \textbf{Aceptar} y \textbf{Rechazar}. Durante la llamada activa se pueden usar \textbf{Silenciar micrófono}, \textbf{Apagar cámara} y \textbf{Colgar}.
+  \item \textbf{Enviar y abrir archivos:} seleccionar cualquier archivo con \textit{Seleccionar archivo} y pulsar \textbf{Enviar archivo}. Las barras \textit{Envío} y \textit{Recepción} muestran el avance. Al verificarse el SHA-256, el receptor ve el enlace de descarga y, si es imagen, audio o video, una vista previa o reproductor integrado.
+  \item \textbf{Detener el sistema:} ejecutar \texttt{docker compose down} al finalizar.
+\end{enumerate}
+
+\subsection{Solución de errores comunes}
+
+\renewcommand{\arraystretch}{1.22}
+\begin{tabularx}{\textwidth}{L{3.5cm} L{4.2cm} Y}
+  \toprule
+  \textbf{Situación} & \textbf{Causa probable} & \textbf{Acción recomendada} \\
+  \midrule
+  Permiso de cámara o micrófono denegado & El usuario rechazó el aviso o abrió el móvil por HTTP sin TLS. & Acceder en el móvil por \texttt{https://<IP>:8443/b/}, otorgar permisos en el navegador y volver a pulsar \textbf{Llamar}. \\
+  Android no carga \texttt{https://<IP>:8443/b/} & Cambió la IP de red o hay aislamiento de clientes en la Wi-Fi. & Activar un hotspot desde el propio Android, conectar el Mac y relanzar con \texttt{LAN\_IP=<nueva-ip> docker compose up -d}. \\
+  El canal se cierra al recargar una pestaña & Una de las pestañas reinició su sesión WebRTC. & Recargar ambas pestañas y pulsar nuevamente \textbf{Conectar chat WebRTC}. \\
+  Transferencia de archivo interrumpida & Pérdida de red o cierre de pestaña durante el envío. & El receptor descarta la copia incompleta y muestra el porcentaje donde falló; reconectar y reenviar. \\
+  Fallo al enviar archivos muy grandes ($\ge 500$~MB) & El cálculo de SHA-256 y el ensamblado del \texttt{Blob} residen en memoria RAM del navegador. & Mantener envíos en el rango probado (hasta decenas de MiB; 20~MiB verificados sin errores). \\
+  \bottomrule
+\end{tabularx}
+
+\newpage
+% ==================== PARTE 3: EXPLICACION DEL PROYECTO ====================
+\section{Explicación del proyecto y evolución arquitectónica}
+
+\subsection{Diagramas UML actualizados}
+
+Los cuatro diagramas UML fueron actualizados en \texttt{docs/uml/} y exportados nuevamente para reflejar fielmente los puertos reales, el mensaje \texttt{welcome}, el control de llamada por \texttt{RTCDataChannel} y la estrategia de transceptores pre-reservados con \texttt{replaceTrack()}.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.92\textwidth]{figuras/componentes_final.pdf}
+  \caption{Diagrama UML de componentes actualizado: módulos lógicos dentro de \texttt{public/index.html} y su interacción con \texttt{servidor.js}.}
+\end{figure}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.92\textwidth]{figuras/despliegue_final.pdf}
+  \caption{Diagrama UML de despliegue actualizado: acceso local por TCP~8080, acceso LAN/hotspot por HTTPS/WSS~8443, red \texttt{red-mensajero} y respaldo STUN.}
+\end{figure}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.92\textwidth]{figuras/secuencia_llamada_final.pdf}
+  \caption{Diagrama UML de secuencia actualizado para la sesión WebRTC inicial y el ciclo completo de videollamada mediante \texttt{replaceTrack()} sin renegociación SDP.}
+\end{figure}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.92\textwidth]{figuras/secuencia_archivo_final.pdf}
+  \caption{Diagrama UML de secuencia actualizado para la transferencia de archivos con contrapresión y verificación de integridad SHA-256.}
+\end{figure}
+
+\subsection{Flujo de señalización, datos y medios}
+
+El diseño separa de forma estricta tres planos de comunicación:
+\begin{itemize}
+  \item \textbf{Plano de señalización (WebSocket sobre \texttt{servidor.js}):} gestiona identidad (\texttt{welcome}), presencia (\texttt{presence}) y el intercambio único de \texttt{data-request}, \texttt{offer}, \texttt{answer} y candidatos \texttt{ice} entre \texttt{nodo-a} y \texttt{nodo-b} a través de \texttt{/peer}. Ningún mensaje de chat, audio, video ni archivo pasa por los servidores Node.js.
+  \item \textbf{Plano de datos (SCTP sobre DTLS):} dos canales \texttt{RTCDataChannel} independientes (\texttt{"chat"} y \texttt{"archivos"}) evitan que una transferencia pesada bloquee los mensajes de texto o las acciones de control de llamada.
+  \item \textbf{Plano de medios (SRTP sobre DTLS):} fluye directamente entre los navegadores sobre los transceptores de audio y video negociados desde la conexión inicial.
+\end{itemize}
+
+\subsection{Cambios frente a la arquitectura inicial de Fase 1}
+
+\renewcommand{\arraystretch}{1.22}
+\begin{tabularx}{\textwidth}{L{3.1cm} L{4.1cm} Y}
+  \toprule
+  \textbf{Componente} & \textbf{Diseño inicial (Fase 1)} & \textbf{Implementación final y justificación} \\
+  \midrule
+  Puertos de acceso & HTTPS en TCP~443 tanto para Mac como para móvil. & HTTP local en \texttt{127.0.0.1:8080} (contexto seguro) y HTTPS/WSS en \texttt{8443} para Android, resolviendo un reinicio TLS observado en el puerto~443 y evitando conflictos con servicios del anfitrión. \\
+  Control de llamada & Mensajes \texttt{call-invite}, \texttt{call-accept}, \texttt{call-reject} y \texttt{hangup} por WebSocket. & Mensajes \texttt{invitar}, \texttt{aceptar}, \texttt{rechazar} y \texttt{colgar} por el \texttt{RTCDataChannel} \texttt{"chat"}, simplificando el servidor y desacoplando la llamada de la señalización. \\
+  Negociación de medios & Agregar pistas al aceptar y renegociar SDP. & Pre-reserva de transceptores \texttt{audio}/\texttt{video} en la oferta inicial + \texttt{sender.replaceTrack()}, eliminando renegociaciones SDP y condiciones de carrera (\textit{glare}). \\
+  Protocolo de archivos & Mensajes \texttt{file-meta}, \texttt{file-end}, \texttt{file-ack}, \texttt{file-error}. & Mensajes en español \texttt{inicio}, \texttt{fin}, \texttt{confirmado}, \texttt{error} y \texttt{cancelar}, con contrapresión explícita en 256~KiB / 64~KiB. \\
+  Modularización cliente & 5 archivos/módulos separados en el cliente. & Un único archivo \texttt{public/index.html} con responsabilidades delimitadas y CSS nativo, facilitando despliegue sin compiladores ni empaquetadores externos. \\
+  \bottomrule
+\end{tabularx}
+
+\subsection{Problemas reales encontrados y soluciones aplicadas}
+
+\begin{enumerate}
+  \item \textbf{Reinicio de conexión TLS en Android sobre TCP~443:} al probar desde el celular hacia el puerto~443 del Mac la conexión se reiniciaba durante el saludo TLS. Se verificó mediante pruebas de captura que el tráfico sí llegaba a Caddy al publicarlo en \texttt{8443:443}, por lo que se estandarizó el acceso LAN en el puerto~8443 y se retiró el mapeo~443 para evitar fallos en equipos donde ese puerto esté reservado.
+  \item \textbf{Llamadas simultáneas y cierre durante solicitud de permisos:} si ambos usuarios pulsaban \textbf{Llamar} al mismo tiempo o uno colgaba mientras el otro tenía abierto el diálogo de \texttt{getUserMedia}, las pistas podían quedar abiertas. Se resolvió con un contador de intentos (\texttt{intento}) que detiene cualquier pista tardía y con una transición automática a estado \texttt{activa} ante invitaciones simultáneas.
+  \item \textbf{Limpieza del video remoto al colgar:} en las pruebas iniciales el último fotograma del participante remoto quedaba congelado tras finalizar la llamada. En la auditoría final se incorporó \texttt{sender.replaceTrack(null)} al colgar y el ocultamiento controlado de \texttt{\#videoRemoto} fuera del estado \texttt{activa}, manteniendo intacto el receptor para llamadas posteriores.
+  \item \textbf{Arranque reproducible en equipos limpios:} \texttt{nodo-b} dependía originalmente de la imagen construida por \texttt{nodo-a} con \texttt{pull\_policy: never}, generando riesgo de condición de carrera en \texttt{docker compose up --build}. Se añadió \texttt{build: .} a ambos servicios y se parametrizó \texttt{LAN\_IP} mediante variable de entorno.
+  \item \textbf{Límite práctico de memoria en archivos de 500~MB:} la verificación SHA-256 mediante \texttt{archivo.arrayBuffer()} y el ensamblado en memoria de \texttt{recepcion.partes} funcionan con holgura en pruebas de 20~MiB, pero agotan memoria en archivos de 500~MB. Como mejora futura se identificó el hash incremental por bloques y escritura con File System Access API.
+\end{enumerate}
+
+\end{document}

@@ -67,7 +67,18 @@ function conectarCliente(socket) {
   }
 
   cliente = socket;
-  avisar(`Consola conectada a ${nodo}`);
+  if (socket.protocol === protocoloWeb) {
+    socket.send(JSON.stringify({
+      type: "welcome",
+      payload: {
+        nodeId: nodo,
+        remoteId: destino,
+        initiator: Boolean(urlVecino)
+      }
+    }));
+  } else {
+    avisar(`Consola conectada a ${nodo}`);
+  }
   informarAlNavegador();
   anunciarPresencia();
 

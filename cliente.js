@@ -30,7 +30,13 @@ socket.on("open", () => {
 });
 
 socket.on("message", (datos) => {
-  const mensaje = JSON.parse(datos.toString());
+  let mensaje;
+  try {
+    mensaje = JSON.parse(datos.toString());
+  } catch {
+    console.warn("Mensaje recibido con formato inválido.");
+    return;
+  }
 
   if (mensaje.type === "aviso") {
     console.log(mensaje.texto);

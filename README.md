@@ -16,9 +16,10 @@ Cuando se establece la conexión WebRTC, los navegadores intercambian audio y vi
 
 ## Estado del proyecto
 
-- [x] **Fase 1: Investigación y arquitectura** — Informe técnico en PDF, justificación de tecnologías y diagramas UML.
+- [x] **Fase 1: Investigación y arquitectura** — Informe técnico en PDF (`docs/Fase_1_Mensajero_WebRTC.pdf`), justificación de tecnologías y diagramas UML.
 - [x] **Fase 2: Primer avance sin interfaz** — Despliegue reproducible de los dos nodos, red virtual con resolución por nombre y señalización demostrable desde consola.
 - [x] **Fase 3: Interfaz, medios y archivos** — Interfaz web con chat, videollamada bidireccional, control de micrófono/cámara, transferencia de archivos (≥ 20 MB) y manejo de errores.
+- [x] **Documento final y UML actualizados** — Manual técnico, manual de usuario y explicación de la arquitectura final en `docs/Documento_Final_Mensajero_WebRTC.pdf`.
 - [ ] **RETO (Opcional):** Videollamada grupal (≥ 4 participantes) y compartir pantalla.
 
 ---
@@ -28,11 +29,25 @@ Cuando se establece la conexión WebRTC, los navegadores intercambian audio y vi
 ```text
 .
 ├── docs/
-│   ├── Fase_1_Mensajero_WebRTC.pdf   # Informe de investigación (Fase 1)
-│   ├── Fase_1_Mensajero_WebRTC.tex   # Código fuente LaTeX del informe
-│   └── uml/                          # Fuentes de los diagramas UML (componentes, despliegue, secuencia)
-├── BITACORA.md                       # Registro cronológico de sesiones, problemas y soluciones
-└── README.md                         # Documentación general del repositorio
+│   ├── evidencias/                           # Logs y capturas de verificación (Fases 2 y 3)
+│   ├── figuras/                              # Diagramas exportados en PDF (Fase 1 y finales) y boceto
+│   ├── uml/                                  # Fuentes editables actualizadas de los diagramas UML (.drawio)
+│   ├── Documento_Final_Mensajero_WebRTC.pdf  # Documento final (Manual técnico, usuario y arquitectura)
+│   ├── Documento_Final_Mensajero_WebRTC.tex  # Código fuente LaTeX del documento final
+│   ├── Fase_1_Mensajero_WebRTC.pdf           # Informe de investigación inicial (Fase 1)
+│   └── Fase_1_Mensajero_WebRTC.tex           # Código fuente LaTeX del informe inicial
+├── public/
+│   └── index.html                            # Interfaz web y lógica cliente WebRTC
+├── .gitignore                                # Exclusiones de temporales de LaTeX, macOS y guía local
+├── BITACORA.md                               # Registro cronológico de sesiones, problemas y soluciones
+├── Caddyfile                                 # Configuración del proxy inverso HTTPS/WSS
+├── Dockerfile                                # Imagen reproducible de Node.js para los nodos
+├── README.md                                 # Documentación general del repositorio
+├── cliente.js                                # Cliente de consola para demostración de Fase 2
+├── docker-compose.yml                        # Orquestación de nodo-a, nodo-b y proxy
+├── package.json                              # Manifiesto y dependencias del servidor
+├── package-lock.json                         # Versiones bloqueadas de dependencias
+└── servidor.js                               # Servidor HTTP y señalización WebSocket
 ```
 ---
 
@@ -45,7 +60,7 @@ Cuando se establece la conexión WebRTC, los navegadores intercambian audio y vi
 | Acceso | Puerto y función |
 |---|---|
 | Navegador del anfitrión | `127.0.0.1:8080` → `proxy:80`. Entrada HTTP local. |
-| Navegador en la Wi-Fi | `8443` → `proxy:443`. Entrada HTTPS verificada en Android, incluida la señalización WSS. También se configuró el puerto 443 del anfitrión. |
+| Navegador en la Wi-Fi | `8443` → `proxy:443`. Entrada HTTPS verificada en Android, incluida la señalización WSS. |
 | Servicios Docker | TCP 3000 dentro de la red bridge. Caddy y los nodos se encuentran por nombre de servicio. |
 | Tráfico entre navegadores | ICE selecciona los puertos del enlace WebRTC para medios y datos. |
 
@@ -53,11 +68,11 @@ Cuando se establece la conexión WebRTC, los navegadores intercambian audio y vi
 
 ## Arranque y acceso
 
-1. Consultar la dirección IPv4 de la Wi-Fi del Mac y asignarla a `LAN_IP` en el servicio `proxy` de `docker-compose.yml`. La prueba documentada usó `192.168.101.7`. Si se cambia de red, actualizar el valor.
+1. Consultar la dirección IPv4 de la Wi-Fi del equipo anfitrión. Si es distinta del valor por defecto (`192.168.101.7`), pasarla en la variable de entorno `LAN_IP` al arrancar.
 2. Construir la imagen y arrancar los servicios:
 
    ```bash
-   docker compose up --build -d
+   LAN_IP=192.168.101.7 docker compose up --build -d
    docker compose ps
    ```
 

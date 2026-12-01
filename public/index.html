@@ -4,68 +4,272 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Mensajero WebRTC</title>
+    <style>
+      :root {
+        color-scheme: light;
+        --fondo: #f4f7f9;
+        --tarjeta: #ffffff;
+        --borde: #d5dfe6;
+        --texto: #172632;
+        --secundario: #4b606e;
+        --primario: #1f5c7a;
+        --primario-hover: #17465d;
+        --peligro: #b42318;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        padding: 1.25rem;
+        font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        background: var(--fondo);
+        color: var(--texto);
+        line-height: 1.45;
+      }
+
+      main {
+        max-width: 960px;
+        margin: 0 auto;
+        display: grid;
+        gap: 1rem;
+      }
+
+      header,
+      section {
+        background: var(--tarjeta);
+        border: 1px solid var(--borde);
+        border-radius: 10px;
+        padding: 1rem 1.25rem;
+      }
+
+      h1 {
+        margin: 0 0 0.5rem;
+        font-size: 1.45rem;
+      }
+
+      h2 {
+        margin: 0 0 0.75rem;
+        font-size: 1.1rem;
+        color: var(--primario);
+      }
+
+      p {
+        margin: 0.35rem 0;
+      }
+
+      .estado-linea {
+        color: var(--secundario);
+        font-size: 0.94rem;
+      }
+
+      .controles {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+        align-items: center;
+        margin: 0.75rem 0;
+      }
+
+      button {
+        padding: 0.5rem 0.9rem;
+        border: 1px solid var(--primario);
+        border-radius: 6px;
+        background: var(--primario);
+        color: #ffffff;
+        font: inherit;
+        font-size: 0.92rem;
+        cursor: pointer;
+      }
+
+      button:hover:not(:disabled) {
+        background: var(--primario-hover);
+      }
+
+      button:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+      }
+
+      #colgar,
+      #rechazar {
+        background: var(--peligro);
+        border-color: var(--peligro);
+      }
+
+      #formulario {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+        align-items: center;
+        margin-top: 0.5rem;
+      }
+
+      #mensaje {
+        flex: 1 1 220px;
+        padding: 0.5rem 0.7rem;
+        border: 1px solid var(--borde);
+        border-radius: 6px;
+        font: inherit;
+      }
+
+      #historial {
+        list-style: none;
+        padding: 0.75rem;
+        margin: 0.75rem 0 0;
+        min-height: 5rem;
+        max-height: 15rem;
+        overflow-y: auto;
+        background: var(--fondo);
+        border: 1px solid var(--borde);
+        border-radius: 6px;
+      }
+
+      #historial li {
+        padding: 0.25rem 0;
+        border-bottom: 1px solid #e6edf2;
+      }
+
+      #historial li:last-child {
+        border-bottom: none;
+      }
+
+      .videos {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+        gap: 1rem;
+        margin-top: 0.75rem;
+      }
+
+      figure {
+        margin: 0;
+        padding: 0.75rem;
+        background: var(--fondo);
+        border: 1px solid var(--borde);
+        border-radius: 8px;
+      }
+
+      figcaption {
+        font-size: 0.88rem;
+        color: var(--secundario);
+        margin-bottom: 0.5rem;
+      }
+
+      video {
+        width: 100%;
+        border-radius: 6px;
+        background: #111827;
+      }
+
+      .progreso-fila {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.6rem;
+        margin: 0.5rem 0;
+      }
+
+      progress {
+        width: 200px;
+        height: 1rem;
+      }
+
+      #archivosRecibidos p {
+        margin: 0.75rem 0;
+        padding: 0.75rem;
+        background: var(--fondo);
+        border: 1px solid var(--borde);
+        border-radius: 8px;
+      }
+
+      #archivosRecibidos img,
+      #archivosRecibidos video,
+      #archivosRecibidos audio {
+        margin-top: 0.5rem;
+        max-width: 100%;
+      }
+    </style>
   </head>
   <body>
-    <h1 id="titulo">Mensajero</h1>
-    <p id="estado" role="status">Conectando…</p>
-    <p id="presencia" role="status">Consultando presencia…</p>
-    <button id="conectar" type="button" disabled>Conectar chat WebRTC</button>
-    <p id="estadoRtc" role="status">Chat WebRTC pendiente.</p>
+    <main>
+      <header>
+        <h1 id="titulo">Mensajero</h1>
+        <p id="estado" class="estado-linea" role="status">Conectando…</p>
+        <p id="presencia" class="estado-linea" role="status">Consultando presencia…</p>
+        <div class="controles">
+          <button id="conectar" type="button" disabled>Conectar chat WebRTC</button>
+          <span id="estadoRtc" class="estado-linea" role="status">Chat WebRTC pendiente.</span>
+        </div>
+      </header>
 
-    <form id="formulario">
-      <label for="mensaje">Mensaje</label>
-      <input id="mensaje" maxlength="1000" autocomplete="off" required>
-      <button id="enviar" disabled>Enviar</button>
-    </form>
+      <section aria-labelledby="tituloChat">
+        <h2 id="tituloChat">Chat</h2>
+        <form id="formulario">
+          <label for="mensaje">Mensaje</label>
+          <input id="mensaje" maxlength="1000" autocomplete="off" required>
+          <button id="enviar" disabled>Enviar</button>
+        </form>
+        <ul id="historial" aria-live="polite"></ul>
+      </section>
 
-    <ul id="historial" aria-live="polite"></ul>
+      <section aria-labelledby="tituloLlamada">
+        <h2 id="tituloLlamada">Videollamada</h2>
+        <p id="estadoLlamada" class="estado-linea" role="status">Sin llamada.</p>
 
-    <section aria-labelledby="tituloLlamada">
-      <h2 id="tituloLlamada">Videollamada</h2>
+        <div class="controles">
+          <button id="llamar" type="button" disabled>Llamar</button>
+          <button id="aceptar" type="button" hidden>Aceptar</button>
+          <button id="rechazar" type="button" hidden>Rechazar</button>
+          <button id="colgar" type="button" hidden>Colgar</button>
+          <button id="microfono" type="button" hidden>Silenciar micrófono</button>
+          <button id="camara" type="button" hidden>Apagar cámara</button>
+        </div>
 
-      <p id="estadoLlamada" role="status">Sin llamada.</p>
+        <div class="videos">
+          <figure>
+            <figcaption>Mi cámara</figcaption>
+            <video id="videoLocal" autoplay muted playsinline></video>
+          </figure>
 
-      <button id="llamar" type="button" disabled>Llamar</button>
-      <button id="aceptar" type="button" hidden>Aceptar</button>
-      <button id="rechazar" type="button" hidden>Rechazar</button>
-      <button id="colgar" type="button" hidden>Colgar</button>
-      <button id="microfono" type="button" hidden>Silenciar micrófono</button>
-      <button id="camara" type="button" hidden>Apagar cámara</button>
+          <figure>
+            <figcaption>Otro participante</figcaption>
+            <video id="videoRemoto" autoplay controls playsinline hidden></video>
+          </figure>
+        </div>
+      </section>
 
-      <figure>
-        <figcaption>Mi cámara</figcaption>
-        <video id="videoLocal" autoplay muted playsinline width="280"></video>
-      </figure>
+      <section aria-labelledby="tituloArchivos">
+        <h2 id="tituloArchivos">Archivos</h2>
 
-      <figure>
-        <figcaption>Otro participante</figcaption>
-        <video id="videoRemoto" autoplay controls playsinline width="360"></video>
-      </figure>
-    </section>
+        <div class="controles">
+          <label for="archivo">Seleccionar archivo</label>
+          <input id="archivo" type="file">
+          <button id="enviarArchivo" type="button" disabled>Enviar archivo</button>
+        </div>
 
-<section aria-labelledby="tituloArchivos">
-  <h2 id="tituloArchivos">Archivos</h2>
+        <p>
+          <label>
+            <input id="envioLento" type="checkbox"> Ralentizar el envío para probar una interrupción
+          </label>
+        </p>
 
-  <label for="archivo">Seleccionar archivo</label>
-  <input id="archivo" type="file">
-  <button id="enviarArchivo" type="button" disabled>Enviar archivo</button>
-  <label>
-  <input id="envioLento" type="checkbox">Ralentizar el envío para probar una interrupción</label>
+        <p class="progreso-fila">
+          <label for="progresoEnvio">Envío</label>
+          <progress id="progresoEnvio" max="100" value="0"></progress>
+          <span id="estadoEnvio" class="estado-linea" role="status">Sin envío.</span>
+        </p>
 
-  <p>
-    <label for="progresoEnvio">Envío</label>
-    <progress id="progresoEnvio" max="100" value="0"></progress>
-    <span id="estadoEnvio" role="status">Sin envío.</span>
-  </p>
+        <p class="progreso-fila">
+          <label for="progresoRecepcion">Recepción</label>
+          <progress id="progresoRecepcion" max="100" value="0"></progress>
+          <span id="estadoRecepcion" class="estado-linea" role="status">Sin recepción.</span>
+        </p>
 
-  <p>
-    <label for="progresoRecepcion">Recepción</label>
-    <progress id="progresoRecepcion" max="100" value="0"></progress>
-    <span id="estadoRecepcion" role="status">Sin recepción.</span>
-  </p>
-
-  <div id="archivosRecibidos"></div>
-</section>
+        <div id="archivosRecibidos"></div>
+      </section>
+    </main>
 
     <script>
       const titulo = document.querySelector("#titulo");
@@ -76,12 +280,18 @@
       const campo = document.querySelector("#mensaje");
       const enviar = document.querySelector("#enviar");
       const historial = document.querySelector("#historial");
+      const videoRemoto = document.querySelector("#videoRemoto");
+
+      const configuracionRtc = {
+        iceServers: [{ urls: "stun:stun.l.google.com:19302" }]
+      };
 
       const url = new URL("ws", location.href);
       url.protocol = location.protocol === "https:" ? "wss:" : "ws:";
       const socket = new WebSocket(url, "mensajero-webrtc");
 
       let nodo;
+      let esIniciador = false;
       let par;
       let canal;
       let candidatosPendientes = [];
@@ -127,11 +337,10 @@
 
       function prepararPar() {
         if (par) return;
-        par = new RTCPeerConnection();
+        par = new RTCPeerConnection(configuracionRtc);
         par.ontrack = ({ track }) => {
-          const video = document.querySelector("#videoRemoto");
-          if (!video.srcObject) video.srcObject = new MediaStream();
-          video.srcObject.addTrack(track);
+          if (!videoRemoto.srcObject) videoRemoto.srcObject = new MediaStream();
+          videoRemoto.srcObject.addTrack(track);
         };
         par.onicecandidate = (evento) => {
           if (evento.candidate && socket.readyState === WebSocket.OPEN) {
@@ -140,17 +349,17 @@
         };
 
         par.ondatachannel = ({ channel }) => {
-  if (channel.label === "chat") prepararCanal(channel);
-  if (channel.label === "archivos") prepararCanalArchivos(channel);
-};
+          if (channel.label === "chat") prepararCanal(channel);
+          if (channel.label === "archivos") prepararCanalArchivos(channel);
+        };
 
         par.onconnectionstatechange = () => {
-            if (par.connectionState === "failed") {
-                marcarTransferenciaInterrumpida();
-                canalArchivos?.close();
-                estadoRtc.textContent = "Falló la conexión. Recarga ambas pestañas.";
-                enviar.disabled = true;
-            }
+          if (par.connectionState === "failed") {
+            marcarTransferenciaInterrumpida();
+            canalArchivos?.close();
+            estadoRtc.textContent = "Falló la conexión. Recarga ambas pestañas.";
+            enviar.disabled = true;
+          }
         };
       }
 
@@ -163,7 +372,7 @@
       }
 
       async function ofrecer() {
-        // Solo A genera ofertas, aunque el usuario pulse el botón en B.
+        // Solo el nodo iniciador genera ofertas, aunque el usuario pulse el botón en el otro extremo.
         if (par) return;
         prepararPar();
         par.addTransceiver("audio", { direction: "sendrecv" });
@@ -179,7 +388,7 @@
         conectar.disabled = true;
         estadoRtc.textContent = "Estableciendo conexión WebRTC…";
         try {
-          if (nodo === "nodo-a") await ofrecer();
+          if (esIniciador) await ofrecer();
           else senal("data-request");
         } catch (error) {
           estadoRtc.textContent = `Error al iniciar: ${error.message}`;
@@ -188,31 +397,31 @@
 
       async function procesar(mensaje) {
         if (mensaje.type === "presence") {
-  document.querySelector("#presencia").textContent = mensaje.payload.conectado
-    ? "Otro participante conectado."
-    : "Otro participante desconectado.";
-  return;
-}
-
-        if (mensaje.type === "aviso") {
-          const prefijo = "Consola conectada a ";
-          if (mensaje.texto.startsWith(prefijo)) {
-            nodo = mensaje.texto.slice(prefijo.length);
-            titulo.textContent = `Mensajero · ${nodo}`;
-            document.title = titulo.textContent;
-            estado.textContent = `Señalización conectada a ${nodo}`;
-            conectar.disabled = false;
-          } else {
-            agregarLinea(mensaje.texto);
-            estadoRtc.textContent = "Si la conexión quedó pendiente, recarga ambas pestañas.";
-          }
+          document.querySelector("#presencia").textContent = mensaje.payload.conectado
+            ? "Otro participante conectado."
+            : "Otro participante desconectado.";
           return;
         }
 
-        if (mensaje.type === "data-request" && nodo === "nodo-a") {
-          await ofrecer();
+        if (mensaje.type === "welcome") {
+          nodo = mensaje.payload.nodeId;
+          esIniciador = mensaje.payload.initiator === true;
+          titulo.textContent = `Mensajero · ${nodo}`;
+          document.title = titulo.textContent;
+          estado.textContent = `Señalización conectada a ${nodo}`;
+          conectar.disabled = false;
+          return;
+        }
 
-        } else if (mensaje.type === "offer" && nodo === "nodo-b") {
+        if (mensaje.type === "aviso") {
+          agregarLinea(mensaje.texto);
+          estadoRtc.textContent = "Si la conexión quedó pendiente, recarga ambas pestañas.";
+          return;
+        }
+
+        if (mensaje.type === "data-request" && esIniciador) {
+          await ofrecer();
+        } else if (mensaje.type === "offer" && !esIniciador) {
           prepararPar();
           await aplicarDescripcion(mensaje.payload);
           for (const transceptor of par.getTransceivers()) {
@@ -220,8 +429,7 @@
           }
           await par.setLocalDescription(await par.createAnswer());
           senal("answer", par.localDescription.toJSON());
-
-        } else if (mensaje.type === "answer" && nodo === "nodo-a" && par) {
+        } else if (mensaje.type === "answer" && esIniciador && par) {
           await aplicarDescripcion(mensaje.payload);
         } else if (mensaje.type === "ice") {
           if (par?.remoteDescription) await par.addIceCandidate(mensaje.payload);
@@ -282,6 +490,11 @@
         botonColgar.hidden = !["preparando", "saliente", "activa"].includes(fase);
         botonMicrofono.hidden = fase !== "activa";
         botonCamara.hidden = fase !== "activa";
+        videoRemoto.hidden = fase !== "activa";
+
+        if (fase === "activa") {
+          videoRemoto.play().catch(() => {});
+        }
       }
 
       function enviarControl(accion) {
@@ -292,6 +505,14 @@
 
       function terminarLlamada(texto) {
         intento++;
+
+        if (par) {
+          for (const transceptor of par.getTransceivers()) {
+            if (transceptor.sender?.track) {
+              transceptor.sender.replaceTrack(null).catch(() => {});
+            }
+          }
+        }
 
         if (flujoLocal) {
           flujoLocal.getTracks().forEach((pista) => pista.stop());
@@ -407,237 +628,235 @@
         }
       }
 
-
       const selectorArchivo = document.querySelector("#archivo");
-const botonArchivo = document.querySelector("#enviarArchivo");
-const barraEnvio = document.querySelector("#progresoEnvio");
-const barraRecepcion = document.querySelector("#progresoRecepcion");
-const estadoEnvio = document.querySelector("#estadoEnvio");
-const estadoRecepcion = document.querySelector("#estadoRecepcion");
-const recibidos = document.querySelector("#archivosRecibidos");
+      const botonArchivo = document.querySelector("#enviarArchivo");
+      const barraEnvio = document.querySelector("#progresoEnvio");
+      const barraRecepcion = document.querySelector("#progresoRecepcion");
+      const estadoEnvio = document.querySelector("#estadoEnvio");
+      const estadoRecepcion = document.querySelector("#estadoRecepcion");
+      const recibidos = document.querySelector("#archivosRecibidos");
 
-let canalArchivos;
-let envio = null;
-let recepcion = null;
+      let canalArchivos;
+      let envio = null;
+      let recepcion = null;
 
-function marcarTransferenciaInterrumpida() {
-  if (recepcion) {
-    const porcentaje = barraRecepcion.value;
-    estadoRecepcion.textContent =
-      `Recepción interrumpida al ${porcentaje} %. Archivo incompleto.`;
-    recepcion = null;
-  }
+      function marcarTransferenciaInterrumpida() {
+        if (recepcion) {
+          const porcentaje = barraRecepcion.value;
+          estadoRecepcion.textContent =
+            `Recepción interrumpida al ${porcentaje} %. Archivo incompleto.`;
+          recepcion = null;
+        }
 
-  if (envio) {
-    estadoEnvio.textContent = "Envío interrumpido por desconexión.";
-    envio = null;
-  }
+        if (envio) {
+          estadoEnvio.textContent = "Envío interrumpido por desconexión.";
+          envio = null;
+        }
 
-  botonArchivo.disabled = true;
-}
-
-function actualizarBotonArchivo() {
-  botonArchivo.disabled =
-    canalArchivos?.readyState !== "open" || !selectorArchivo.files.length || !!envio;
-}
-
-selectorArchivo.onchange = actualizarBotonArchivo;
-
-async function calcularHash(archivo) {
-  const bytes = await archivo.arrayBuffer();
-  const resumen = await crypto.subtle.digest("SHA-256", bytes);
-  return Array.from(new Uint8Array(resumen), (byte) =>
-    byte.toString(16).padStart(2, "0")
-  ).join("");
-}
-
-function esperarEspacio(canal) {
-  if (canal.readyState !== "open") {
-    return Promise.reject(new Error("Se cerró el canal."));
-  }
-  if (canal.bufferedAmount < 256 * 1024) return Promise.resolve();
-
-  return new Promise((resolver, rechazar) => {
-    function limpiar() {
-      canal.removeEventListener("bufferedamountlow", continuar);
-      canal.removeEventListener("close", cancelar);
-    }
-    function continuar() {
-      limpiar();
-      resolver();
-    }
-    function cancelar() {
-      limpiar();
-      rechazar(new Error("Transferencia interrumpida."));
-    }
-    canal.addEventListener("bufferedamountlow", continuar);
-    canal.addEventListener("close", cancelar);
-  });
-}
-
-botonArchivo.onclick = async () => {
-  const archivo = selectorArchivo.files[0];
-  if (!archivo || envio || canalArchivos?.readyState !== "open") return;
-
-  const canal = canalArchivos;
-  const id = crypto.randomUUID();
-  envio = id;
-  actualizarBotonArchivo();
-  barraEnvio.value = 0;
-  estadoEnvio.textContent = "Calculando SHA-256…";
-
-  try {
-    const hash = await calcularHash(archivo);
-    const maximo = par.sctp?.maxMessageSize;
-    const bloque = maximo > 0 ? Math.min(16384, maximo) : 16384;
-
-    canal.send(JSON.stringify({
-      tipo: "inicio", id, nombre: archivo.name,
-      mime: archivo.type, tamano: archivo.size, hash
-    }));
-
-    const envioLento = document.querySelector("#envioLento").checked;
-    let enviados = 0;
-    let siguientePausa = 256 * 1024;
-
-    while (enviados < archivo.size) {
-      await esperarEspacio(canal);
-      const datos = await archivo.slice(enviados, enviados + bloque).arrayBuffer();
-      canal.send(datos);
-      enviados += datos.byteLength;
-
-      const porcentaje = Math.floor(100 * enviados / archivo.size);
-      barraEnvio.value = porcentaje;
-      estadoEnvio.textContent = `${porcentaje} % encolado`;
-      if (envioLento && enviados >= siguientePausa) {
-        siguientePausa += 256 * 1024;
-        await new Promise((continuar) => setTimeout(continuar, 250));
-    }
-}
-
-    canal.send(JSON.stringify({ tipo: "fin", id }));
-    estadoEnvio.textContent = "Esperando confirmación del receptor…";
-  } catch (error) {
-    if (canal.readyState === "open") {
-      canal.send(JSON.stringify({ tipo: "cancelar", id }));
-    }
-    envio = null;
-    estadoEnvio.textContent = `Envío interrumpido: ${error.message}`;
-    actualizarBotonArchivo();
-  }
-};
-
-function mostrarArchivo(blob, nombre) {
-  const url = URL.createObjectURL(blob);
-  const bloque = document.createElement("p");
-  const enlace = document.createElement("a");
-  enlace.href = url;
-  enlace.download = nombre;
-  enlace.textContent = `Descargar ${nombre}`;
-  bloque.append(enlace);
-
-  let vista;
-  if (blob.type.startsWith("image/")) vista = document.createElement("img");
-  if (blob.type.startsWith("audio/")) vista = document.createElement("audio");
-  if (blob.type.startsWith("video/")) vista = document.createElement("video");
-
-  if (vista) {
-    vista.src = url;
-    if (vista.tagName === "IMG") vista.alt = nombre;
-    else vista.controls = true;
-    vista.style.maxWidth = "320px";
-    bloque.append(document.createElement("br"), vista);
-  }
-
-  recibidos.append(bloque);
-}
-
-async function recibirArchivo(datos, canal) {
-  if (typeof datos !== "string") {
-    if (!recepcion) return;
-
-    recepcion.bytes += datos.byteLength;
-    if (recepcion.bytes > recepcion.tamano) {
-      throw new Error("Se recibieron más bytes de los anunciados.");
-    }
-
-    recepcion.partes.push(datos);
-    const porcentaje = Math.floor(100 * recepcion.bytes / recepcion.tamano);
-    barraRecepcion.value = porcentaje;
-    estadoRecepcion.textContent = `${recepcion.nombre} · ${porcentaje} %`;
-    return;
-  }
-
-  const mensaje = JSON.parse(datos);
-
-  if (mensaje.tipo === "inicio") {
-    recepcion = { ...mensaje, bytes: 0, partes: [] };
-    barraRecepcion.value = 0;
-    estadoRecepcion.textContent = `Recibiendo ${mensaje.nombre}…`;
-    return;
-  }
-
-  if (mensaje.tipo === "cancelar" && recepcion?.id === mensaje.id) {
-    recepcion = null;
-    estadoRecepcion.textContent = "El emisor interrumpió la transferencia.";
-    return;
-  }
-
-  if (mensaje.tipo === "fin" && recepcion?.id === mensaje.id) {
-    const copia = recepcion;
-    const blob = new Blob(copia.partes, { type: copia.mime });
-    estadoRecepcion.textContent = "Verificando tamaño y SHA-256…";
-
-    if (blob.size !== copia.tamano || await calcularHash(blob) !== copia.hash) {
-      throw new Error("El tamaño o el SHA-256 no coincide.");
-    }
-
-    if (canal.readyState !== "open" || recepcion !== copia) return;
-    mostrarArchivo(blob, copia.nombre);
-    barraRecepcion.value = 100;
-    estadoRecepcion.textContent = `${copia.nombre} · ${blob.size} bytes verificados`;
-    canal.send(JSON.stringify({ tipo: "confirmado", id: copia.id }));
-    recepcion = null;
-    return;
-  }
-
-  if (mensaje.id === envio &&
-      (mensaje.tipo === "confirmado" || mensaje.tipo === "error")) {
-    if (mensaje.tipo === "confirmado") {
-      barraEnvio.value = 100;
-      estadoEnvio.textContent = "El receptor verificó el archivo.";
-    } else {
-      estadoEnvio.textContent = "El receptor detectó un error en el archivo.";
-    }
-
-    envio = null;
-    actualizarBotonArchivo();
-  }
-}
-
-function prepararCanalArchivos(canal) {
-  canalArchivos = canal;
-  canal.binaryType = "arraybuffer";
-  canal.bufferedAmountLowThreshold = 64 * 1024;
-  canal.onopen = actualizarBotonArchivo;
-
-  // Conserva el orden incluso mientras se calcula el hash del archivo recibido.
-  let cola = Promise.resolve();
-  canal.onmessage = ({ data }) => {
-    cola = cola.then(() => recibirArchivo(data, canal)).catch((error) => {
-      if (recepcion && canal.readyState === "open") {
-        canal.send(JSON.stringify({ tipo: "error", id: recepcion.id }));
+        botonArchivo.disabled = true;
       }
-      recepcion = null;
-      estadoRecepcion.textContent = `Recepción interrumpida: ${error.message}`;
-    });
-  };
 
-  canal.onclose = marcarTransferenciaInterrumpida;
+      function actualizarBotonArchivo() {
+        botonArchivo.disabled =
+          canalArchivos?.readyState !== "open" || !selectorArchivo.files.length || !!envio;
+      }
 
-  actualizarBotonArchivo();
-}
+      selectorArchivo.onchange = actualizarBotonArchivo;
 
-      </script>
+      async function calcularHash(archivo) {
+        const bytes = await archivo.arrayBuffer();
+        const resumen = await crypto.subtle.digest("SHA-256", bytes);
+        return Array.from(new Uint8Array(resumen), (byte) =>
+          byte.toString(16).padStart(2, "0")
+        ).join("");
+      }
+
+      function esperarEspacio(canal) {
+        if (canal.readyState !== "open") {
+          return Promise.reject(new Error("Se cerró el canal."));
+        }
+        if (canal.bufferedAmount < 256 * 1024) return Promise.resolve();
+
+        return new Promise((resolver, rechazar) => {
+          function limpiar() {
+            canal.removeEventListener("bufferedamountlow", continuar);
+            canal.removeEventListener("close", cancelar);
+          }
+          function continuar() {
+            limpiar();
+            resolver();
+          }
+          function cancelar() {
+            limpiar();
+            rechazar(new Error("Transferencia interrumpida."));
+          }
+          canal.addEventListener("bufferedamountlow", continuar);
+          canal.addEventListener("close", cancelar);
+        });
+      }
+
+      botonArchivo.onclick = async () => {
+        const archivo = selectorArchivo.files[0];
+        if (!archivo || envio || canalArchivos?.readyState !== "open") return;
+
+        const canal = canalArchivos;
+        const id = crypto.randomUUID();
+        envio = id;
+        actualizarBotonArchivo();
+        barraEnvio.value = 0;
+        estadoEnvio.textContent = "Calculando SHA-256…";
+
+        try {
+          const hash = await calcularHash(archivo);
+          const maximo = par.sctp?.maxMessageSize;
+          const bloque = maximo > 0 ? Math.min(16384, maximo) : 16384;
+
+          canal.send(JSON.stringify({
+            tipo: "inicio", id, nombre: archivo.name,
+            mime: archivo.type, tamano: archivo.size, hash
+          }));
+
+          const envioLento = document.querySelector("#envioLento").checked;
+          let enviados = 0;
+          let siguientePausa = 256 * 1024;
+
+          while (enviados < archivo.size) {
+            await esperarEspacio(canal);
+            const datos = await archivo.slice(enviados, enviados + bloque).arrayBuffer();
+            canal.send(datos);
+            enviados += datos.byteLength;
+
+            const porcentaje = Math.floor(100 * enviados / archivo.size);
+            barraEnvio.value = porcentaje;
+            estadoEnvio.textContent = `${porcentaje} % encolado`;
+            if (envioLento && enviados >= siguientePausa) {
+              siguientePausa += 256 * 1024;
+              await new Promise((continuar) => setTimeout(continuar, 250));
+            }
+          }
+
+          canal.send(JSON.stringify({ tipo: "fin", id }));
+          estadoEnvio.textContent = "Esperando confirmación del receptor…";
+        } catch (error) {
+          if (canal.readyState === "open") {
+            canal.send(JSON.stringify({ tipo: "cancelar", id }));
+          }
+          envio = null;
+          estadoEnvio.textContent = `Envío interrumpido: ${error.message}`;
+          actualizarBotonArchivo();
+        }
+      };
+
+      function mostrarArchivo(blob, nombre) {
+        const url = URL.createObjectURL(blob);
+        const bloque = document.createElement("p");
+        const enlace = document.createElement("a");
+        enlace.href = url;
+        enlace.download = nombre;
+        enlace.textContent = `Descargar ${nombre}`;
+        bloque.append(enlace);
+
+        let vista;
+        if (blob.type.startsWith("image/")) vista = document.createElement("img");
+        if (blob.type.startsWith("audio/")) vista = document.createElement("audio");
+        if (blob.type.startsWith("video/")) vista = document.createElement("video");
+
+        if (vista) {
+          vista.src = url;
+          if (vista.tagName === "IMG") vista.alt = nombre;
+          else vista.controls = true;
+          vista.style.maxWidth = "320px";
+          bloque.append(document.createElement("br"), vista);
+        }
+
+        recibidos.append(bloque);
+      }
+
+      async function recibirArchivo(datos, canal) {
+        if (typeof datos !== "string") {
+          if (!recepcion) return;
+
+          recepcion.bytes += datos.byteLength;
+          if (recepcion.bytes > recepcion.tamano) {
+            throw new Error("Se recibieron más bytes de los anunciados.");
+          }
+
+          recepcion.partes.push(datos);
+          const porcentaje = Math.floor(100 * recepcion.bytes / recepcion.tamano);
+          barraRecepcion.value = porcentaje;
+          estadoRecepcion.textContent = `${recepcion.nombre} · ${porcentaje} %`;
+          return;
+        }
+
+        const mensaje = JSON.parse(datos);
+
+        if (mensaje.tipo === "inicio") {
+          recepcion = { ...mensaje, bytes: 0, partes: [] };
+          barraRecepcion.value = 0;
+          estadoRecepcion.textContent = `Recibiendo ${mensaje.nombre}…`;
+          return;
+        }
+
+        if (mensaje.tipo === "cancelar" && recepcion?.id === mensaje.id) {
+          recepcion = null;
+          estadoRecepcion.textContent = "El emisor interrumpió la transferencia.";
+          return;
+        }
+
+        if (mensaje.tipo === "fin" && recepcion?.id === mensaje.id) {
+          const copia = recepcion;
+          const blob = new Blob(copia.partes, { type: copia.mime });
+          estadoRecepcion.textContent = "Verificando tamaño y SHA-256…";
+
+          if (blob.size !== copia.tamano || await calcularHash(blob) !== copia.hash) {
+            throw new Error("El tamaño o el SHA-256 no coincide.");
+          }
+
+          if (canal.readyState !== "open" || recepcion !== copia) return;
+          mostrarArchivo(blob, copia.nombre);
+          barraRecepcion.value = 100;
+          estadoRecepcion.textContent = `${copia.nombre} · ${blob.size} bytes verificados`;
+          canal.send(JSON.stringify({ tipo: "confirmado", id: copia.id }));
+          recepcion = null;
+          return;
+        }
+
+        if (mensaje.id === envio &&
+            (mensaje.tipo === "confirmado" || mensaje.tipo === "error")) {
+          if (mensaje.tipo === "confirmado") {
+            barraEnvio.value = 100;
+            estadoEnvio.textContent = "El receptor verificó el archivo.";
+          } else {
+            estadoEnvio.textContent = "El receptor detectó un error en el archivo.";
+          }
+
+          envio = null;
+          actualizarBotonArchivo();
+        }
+      }
+
+      function prepararCanalArchivos(canal) {
+        canalArchivos = canal;
+        canal.binaryType = "arraybuffer";
+        canal.bufferedAmountLowThreshold = 64 * 1024;
+        canal.onopen = actualizarBotonArchivo;
+
+        // Conserva el orden incluso mientras se calcula el hash del archivo recibido.
+        let cola = Promise.resolve();
+        canal.onmessage = ({ data }) => {
+          cola = cola.then(() => recibirArchivo(data, canal)).catch((error) => {
+            if (recepcion && canal.readyState === "open") {
+              canal.send(JSON.stringify({ tipo: "error", id: recepcion.id }));
+            }
+            recepcion = null;
+            estadoRecepcion.textContent = `Recepción interrumpida: ${error.message}`;
+          });
+        };
+
+        canal.onclose = marcarTransferenciaInterrumpida;
+
+        actualizarBotonArchivo();
+      }
+    </script>
   </body>
 </html>

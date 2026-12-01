@@ -29,10 +29,10 @@
         <mxCell id="c8" value="Docker Desktop · VM Linux" style="rounded=0;whiteSpace=wrap;html=0;align=left;verticalAlign=middle;fontFamily=Liberation Sans;fontSize=14;fontStyle=1;fontColor=#224D64;fillColor=none;strokeColor=none;strokeWidth=1.4;dashed=0;" vertex="1" parent="1">
           <mxGeometry as="geometry" x="31" y="187" width="493" height="24" />
         </mxCell>
-        <mxCell id="c9" value="red bridge propia" style="rounded=0;whiteSpace=wrap;html=0;align=right;verticalAlign=middle;fontFamily=Liberation Sans;fontSize=13;fontStyle=0;fontColor=#415C6A;fillColor=none;strokeColor=none;strokeWidth=1.4;dashed=0;" vertex="1" parent="1">
-          <mxGeometry as="geometry" x="362" y="186" width="159" height="23" />
+        <mxCell id="c9" value="red-mensajero (bridge)" style="rounded=0;whiteSpace=wrap;html=0;align=right;verticalAlign=middle;fontFamily=Liberation Sans;fontSize=13;fontStyle=0;fontColor=#415C6A;fillColor=none;strokeColor=none;strokeWidth=1.4;dashed=0;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="342" y="186" width="179" height="23" />
         </mxCell>
-        <mxCell id="c10" value="«container»&#10;Caddy · proxy TLS" style="rounded=0;whiteSpace=wrap;html=0;align=center;verticalAlign=middle;fontFamily=Liberation Sans;fontSize=14;fontStyle=1;fontColor=#172632;fillColor=#EDF3F5;strokeColor=#688290;strokeWidth=1.4;dashed=0;" vertex="1" parent="1">
+        <mxCell id="c10" value="«container»&#10;proxy · Caddy TLS" style="rounded=0;whiteSpace=wrap;html=0;align=center;verticalAlign=middle;fontFamily=Liberation Sans;fontSize=14;fontStyle=1;fontColor=#172632;fillColor=#EDF3F5;strokeColor=#688290;strokeWidth=1.4;dashed=0;" vertex="1" parent="1">
           <mxGeometry as="geometry" x="209" y="221" width="152" height="52" />
         </mxCell>
         <mxCell id="c11" value="«container»&#10;nodo-a · Node.js" style="rounded=0;whiteSpace=wrap;html=0;align=center;verticalAlign=middle;fontFamily=Liberation Sans;fontSize=15;fontStyle=1;fontColor=#172632;fillColor=#FFFFFF;strokeColor=#688290;strokeWidth=1.4;dashed=0;" vertex="1" parent="1">
@@ -60,8 +60,8 @@
             </Array>
           </mxGeometry>
         </mxCell>
-        <mxCell id="c16" value="/a/ · HTTPS y WSS · TCP 443" style="rounded=0;whiteSpace=wrap;html=0;align=center;verticalAlign=middle;fontFamily=Liberation Sans;fontSize=14;fontStyle=0;fontColor=#224D64;fillColor=none;strokeColor=none;strokeWidth=1.4;dashed=0;" vertex="1" parent="1">
-          <mxGeometry as="geometry" x="18" y="150" width="211" height="24" />
+        <mxCell id="c16" value="/a/ · HTTP y WS · 127.0.0.1:8080" style="rounded=0;whiteSpace=wrap;html=0;align=center;verticalAlign=middle;fontFamily=Liberation Sans;fontSize=13;fontStyle=0;fontColor=#224D64;fillColor=none;strokeColor=none;strokeWidth=1.4;dashed=0;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="10" y="150" width="226" height="24" />
         </mxCell>
         <mxCell id="c17" style="edgeStyle=none;rounded=0;html=0;strokeColor=#224D64;strokeWidth=1.65;dashed=0;startArrow=block;endArrow=block;startFill=1;endFill=1;exitX=0.3494;exitY=1.0000;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.7697;entryY=0.0000;entryDx=0;entryDy=0;entryPerimeter=0;" edge="1" parent="1" source="c6" target="c10">
           <mxGeometry as="geometry" relative="1">
@@ -73,7 +73,7 @@
             </Array>
           </mxGeometry>
         </mxCell>
-        <mxCell id="c18" value="/b/ · HTTPS y WSS · TCP 443" style="rounded=0;whiteSpace=wrap;html=0;align=center;verticalAlign=middle;fontFamily=Liberation Sans;fontSize=14;fontStyle=0;fontColor=#224D64;fillColor=none;strokeColor=none;strokeWidth=1.4;dashed=0;" vertex="1" parent="1">
+        <mxCell id="c18" value="/b/ · HTTPS y WSS · TCP 8443" style="rounded=0;whiteSpace=wrap;html=0;align=center;verticalAlign=middle;fontFamily=Liberation Sans;fontSize=14;fontStyle=0;fontColor=#224D64;fillColor=none;strokeColor=none;strokeWidth=1.4;dashed=0;" vertex="1" parent="1">
           <mxGeometry as="geometry" x="345" y="148" width="267" height="24" />
         </mxCell>
         <mxCell id="c19" style="edgeStyle=none;rounded=0;html=0;strokeColor=#224D64;strokeWidth=1.65;dashed=0;startArrow=block;endArrow=block;startFill=1;endFill=1;exitX=0.2368;exitY=1.0000;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.4868;entryY=0.0000;entryDx=0;entryDy=0;entryPerimeter=0;" edge="1" parent="1" source="c10" target="c11">
@@ -108,8 +108,8 @@
             <mxPoint as="targetPoint" x="363" y="352" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="c24" value="WS · TCP 3000" style="rounded=0;whiteSpace=wrap;html=0;align=center;verticalAlign=middle;fontFamily=Liberation Sans;fontSize=14;fontStyle=1;fontColor=#224D64;fillColor=none;strokeColor=none;strokeWidth=1.4;dashed=0;" vertex="1" parent="1">
-          <mxGeometry as="geometry" x="203" y="325" width="150" height="21" />
+        <mxCell id="c24" value="WS · TCP 3000 (/peer)" style="rounded=0;whiteSpace=wrap;html=0;align=center;verticalAlign=middle;fontFamily=Liberation Sans;fontSize=13;fontStyle=1;fontColor=#224D64;fillColor=none;strokeColor=none;strokeWidth=1.4;dashed=0;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="200" y="325" width="156" height="21" />
         </mxCell>
         <mxCell id="c25" value="enlace entre nodos" style="rounded=0;whiteSpace=wrap;html=0;align=center;verticalAlign=middle;fontFamily=Liberation Sans;fontSize=13;fontStyle=0;fontColor=#415C6A;fillColor=none;strokeColor=none;strokeWidth=1.4;dashed=0;" vertex="1" parent="1">
           <mxGeometry as="geometry" x="198" y="362" width="160" height="21" />
@@ -120,7 +120,7 @@
         <mxCell id="c27" value="«external» Red opcional" style="rounded=0;whiteSpace=wrap;html=0;align=left;verticalAlign=middle;fontFamily=Liberation Sans;fontSize=14;fontStyle=1;fontColor=#224D64;fillColor=none;strokeColor=none;strokeWidth=1.4;dashed=0;" vertex="1" parent="1">
           <mxGeometry as="geometry" x="585" y="233" width="182" height="24" />
         </mxCell>
-        <mxCell id="c28" value="STUN / TURN&#10;servidor accesible" style="rounded=0;whiteSpace=wrap;html=0;align=center;verticalAlign=middle;fontFamily=Liberation Sans;fontSize=15;fontStyle=0;fontColor=#172632;fillColor=#FFFFFF;strokeColor=#688290;strokeWidth=1.4;dashed=0;" vertex="1" parent="1">
+        <mxCell id="c28" value="STUN público (respaldo)&#10;stun.l.google.com:19302" style="rounded=0;whiteSpace=wrap;html=0;align=center;verticalAlign=middle;fontFamily=Liberation Sans;fontSize=13;fontStyle=0;fontColor=#172632;fillColor=#FFFFFF;strokeColor=#688290;strokeWidth=1.4;dashed=0;" vertex="1" parent="1">
           <mxGeometry as="geometry" x="589" y="267" width="174" height="55" />
         </mxCell>
         <mxCell id="c29" style="edgeStyle=none;rounded=0;html=0;strokeColor=#224D64;strokeWidth=1.65;dashed=1;startArrow=block;endArrow=block;startFill=1;endFill=1;exitX=0.7771;exitY=1.0000;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.5057;entryY=0.0000;entryDx=0;entryDy=0;entryPerimeter=0;" edge="1" parent="1" source="c6" target="c28">
@@ -133,7 +133,7 @@
             </Array>
           </mxGeometry>
         </mxCell>
-        <mxCell id="c30" value="UDP / TCP 3478" style="rounded=0;whiteSpace=wrap;html=0;align=center;verticalAlign=middle;fontFamily=Liberation Sans;fontSize=13;fontStyle=0;fontColor=#224D64;fillColor=none;strokeColor=none;strokeWidth=1.4;dashed=0;" vertex="1" parent="1">
+        <mxCell id="c30" value="UDP 19302" style="rounded=0;whiteSpace=wrap;html=0;align=center;verticalAlign=middle;fontFamily=Liberation Sans;fontSize=13;fontStyle=0;fontColor=#224D64;fillColor=none;strokeColor=none;strokeWidth=1.4;dashed=0;" vertex="1" parent="1">
           <mxGeometry as="geometry" x="580" y="173" width="133" height="21" />
         </mxCell>
         <mxCell id="c31" value="Ambos clientes pueden&#10;consultar esta pasarela." style="rounded=0;whiteSpace=wrap;html=0;align=center;verticalAlign=middle;fontFamily=Liberation Sans;fontSize=14;fontStyle=0;fontColor=#415C6A;fillColor=none;strokeColor=none;strokeWidth=1.4;dashed=0;" vertex="1" parent="1">

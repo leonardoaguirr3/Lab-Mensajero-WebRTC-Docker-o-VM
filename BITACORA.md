@@ -54,6 +54,22 @@ Al cerrar la pestaña emisora, Android mostraba un fallo general de conexión y 
 
 Añadí avisos de presencia entre los servidores. Comprobé la transición de desconectado a conectado al abrir B, la salida al cerrar su pestaña y el regreso al abrirla de nuevo, antes de iniciar el chat. También confirmé el manejo del permiso denegado y pude reproducir los archivos de música y video directamente en el navegador.
 
+## 27 de noviembre de 2026 · Auditoría técnica y ajustes de estabilidad
+
+**Tiempo dedicado** — 45 min
+
+Realicé una auditoría completa del repositorio frente a la guía del laboratorio y la rúbrica de evaluación. Detecté varios riesgos que podían afectar el arranque reproducible y la demostración: en `docker-compose.yml`, `nodo-b` no declaraba `build: .`, la IP local estaba fija y el puerto 443 seguía publicado pese a no usarse; en `Caddyfile` continuaba activo el modo `debug`; el navegador infería su identidad recortando un mensaje de texto pensado para la consola y al colgar no retiraba las pistas con `replaceTrack(null)` ni limpiaba el último fotograma del video remoto; y `cliente.js` parseaba JSON sin `try/catch`.
+
+Corregí cada hallazgo: agregué `build: .` a `nodo-b`, parametricé `LAN_IP` con valor por defecto, dejé únicamente los puertos 8080 y 8443 y retiré `debug` de Caddy. En el servidor añadí el mensaje estructurado `welcome` con el rol iniciador para el navegador, configuré STUN público como respaldo en `RTCPeerConnection`, incorporé `sender.replaceTrack(null)` y ocultamiento de `#videoRemoto` al colgar, y añadí estilos CSS nativos a la interfaz. Además, protegí el parseo en `cliente.js`, excluí la guía `.docx` en `.gitignore` y actualicé la estructura y comandos en `README.md`. Probé los cambios en ejecución y confirmé que el sistema funciona correctamente.
+
+## 30 de noviembre de 2026 · Actualización de diagramas UML y Documento final
+
+**Tiempo dedicado** — 30 min
+
+Actualicé los cuatro diagramas UML en `docs/uml/` (`componentes.drawio`, `despliegue.drawio`, `secuencia_llamada.drawio` y `secuencia_archivo.drawio`) y exporté sus versiones vectoriales finales en `docs/figuras/*_final.pdf` para alinearlos con la implementación real: puertos 8080 y 8443, respaldo STUN, mensajes `welcome` y `presence`, control de llamada sobre el `RTCDataChannel` `"chat"`, transceptores pre-reservados con `replaceTrack()` y nombres reales del protocolo de archivos (`inicio`, `fin`, `confirmado`, `error`, `cancelar`).
+
+Organicé las capturas de evidencias en `docs/evidencias/` con nombres compatibles con LaTeX, redacté `docs/Documento_Final_Mensajero_WebRTC.tex` y compilé `docs/Documento_Final_Mensajero_WebRTC.pdf` (10 páginas) con las tres secciones exigidas por la guía: Manual técnico, Manual de usuario y Explicación del proyecto con los cambios frente a la arquitectura de Fase 1. Al revisar visualmente el PDF detecté que los atajos de comillas de `babel` en español convertían `"chat"` en `çhat"` y que tres etiquetas en `componentes_final.pdf` quedaban muy ajustadas; lo resolví desactivando los shorthands (`shorthands=off`), ajustando el tamaño de fuente y recompilando. También definí el plan de red con hotspot desde Android como respaldo para la sustentación del 1 de diciembre.
+
 ## Apoyo de inteligencia artificial
 
-Utilicé un asistente de IA para interpretar la guía, preparar el borrador de investigación y los diagramas, ayuda en el desarrollo de la lógica y fragmentos de código. Tambien para desarrollar hipótesis sobre el fallo HTTPS. Del mismo modo, tambien me ha ayudado para pulir mis redacciones en la bitacora y el readme
+Utilicé un asistente de IA para interpretar la guía, preparar el borrador de investigación y los diagramas, ayuda en el desarrollo de la lógica y fragmentos de código. Tambien para desarrollar hipótesis sobre el fallo HTTPS. Del mismo modo, tambien me ha ayudado para pulir mis redacciones en la bitacora y el readme, y para realizar la auditoría técnica del proyecto, actualizar los diagramas UML y estructurar el Documento final en LaTeX.

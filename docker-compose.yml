@@ -10,22 +10,21 @@ services:
       - red-mensajero
 
   nodo-b:
+    build: .
     image: mensajero-webrtc:local
-    pull_policy: never
     environment:
       NODE_ID: nodo-b
       REMOTE_ID: nodo-a
     networks:
       - red-mensajero
-  
+
   proxy:
     image: caddy:2-alpine
     ports:
       - "127.0.0.1:8080:80"
-      - "443:443"
       - "8443:443"
     environment:
-      LAN_IP: "192.168.101.7"
+      LAN_IP: "${LAN_IP:-192.168.101.7}"
     volumes:
       - ./Caddyfile:/etc/caddy/Caddyfile:ro
       - caddy_data:/data

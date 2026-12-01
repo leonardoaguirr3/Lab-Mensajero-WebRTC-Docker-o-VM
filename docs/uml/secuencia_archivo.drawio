@@ -29,7 +29,7 @@
             <mxPoint as="targetPoint" x="657" y="74" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="c6" value="file-meta · ID, nombre, tipo, tamaño y SHA-256" style="rounded=0;whiteSpace=wrap;html=0;align=center;verticalAlign=middle;fontFamily=Liberation Sans;fontSize=15;fontStyle=0;fontColor=#172632;fillColor=#FFFFFF;strokeColor=none;strokeWidth=1.4;dashed=0;" vertex="1" parent="1">
+        <mxCell id="c6" value="inicio · id, nombre, mime, tamano y SHA-256" style="rounded=0;whiteSpace=wrap;html=0;align=center;verticalAlign=middle;fontFamily=Liberation Sans;fontSize=14;fontStyle=0;fontColor=#172632;fillColor=#FFFFFF;strokeColor=none;strokeWidth=1.4;dashed=0;" vertex="1" parent="1">
           <mxGeometry as="geometry" x="154" y="53" width="468" height="21" />
         </mxCell>
         <mxCell id="c7" value="" style="rounded=0;whiteSpace=wrap;html=0;align=center;verticalAlign=middle;fontFamily=Liberation Sans;fontSize=15;fontStyle=0;fontColor=#172632;fillColor=none;strokeColor=#688290;strokeWidth=1;dashed=0;" vertex="1" parent="1">
@@ -44,8 +44,8 @@
             <mxPoint as="targetPoint" x="657" y="136" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="c10" value="Fragmento binario · esperar si la cola supera el umbral" style="rounded=0;whiteSpace=wrap;html=0;align=center;verticalAlign=middle;fontFamily=Liberation Sans;fontSize=15;fontStyle=0;fontColor=#172632;fillColor=#FFFFFF;strokeColor=none;strokeWidth=1.4;dashed=0;" vertex="1" parent="1">
-          <mxGeometry as="geometry" x="154" y="115" width="468" height="21" />
+        <mxCell id="c10" value="Fragmento binario (16 KiB) · esperar si bufferedAmount &gt;= 256 KiB" style="rounded=0;whiteSpace=wrap;html=0;align=center;verticalAlign=middle;fontFamily=Liberation Sans;fontSize=13;fontStyle=0;fontColor=#172632;fillColor=#FFFFFF;strokeColor=none;strokeWidth=1.4;dashed=0;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="144" y="115" width="488" height="21" />
         </mxCell>
         <mxCell id="c11" style="edgeStyle=none;rounded=0;html=0;strokeColor=#224D64;strokeWidth=1.65;dashed=0;startArrow=none;endArrow=open;startFill=0;endFill=0;" edge="1" parent="1">
           <mxGeometry as="geometry" relative="1">
@@ -53,7 +53,7 @@
             <mxPoint as="targetPoint" x="657" y="178" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="c12" value="file-end · ID de la transferencia" style="rounded=0;whiteSpace=wrap;html=0;align=center;verticalAlign=middle;fontFamily=Liberation Sans;fontSize=15;fontStyle=0;fontColor=#172632;fillColor=#FFFFFF;strokeColor=none;strokeWidth=1.4;dashed=0;" vertex="1" parent="1">
+        <mxCell id="c12" value="fin · id de la transferencia" style="rounded=0;whiteSpace=wrap;html=0;align=center;verticalAlign=middle;fontFamily=Liberation Sans;fontSize=14;fontStyle=0;fontColor=#172632;fillColor=#FFFFFF;strokeColor=none;strokeWidth=1.4;dashed=0;" vertex="1" parent="1">
           <mxGeometry as="geometry" x="154" y="157" width="468" height="21" />
         </mxCell>
         <mxCell id="c13" value="" style="rounded=0;whiteSpace=wrap;html=0;align=center;verticalAlign=middle;fontFamily=Liberation Sans;fontSize=15;fontStyle=0;fontColor=#172632;fillColor=none;strokeColor=#688290;strokeWidth=1;dashed=0;" vertex="1" parent="1">
@@ -68,7 +68,7 @@
             <mxPoint as="targetPoint" x="119" y="238" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="c16" value="file-ack · ID verificado" style="rounded=0;whiteSpace=wrap;html=0;align=center;verticalAlign=middle;fontFamily=Liberation Sans;fontSize=15;fontStyle=0;fontColor=#172632;fillColor=#FFFFFF;strokeColor=none;strokeWidth=1.4;dashed=0;" vertex="1" parent="1">
+        <mxCell id="c16" value="confirmado · id verificado" style="rounded=0;whiteSpace=wrap;html=0;align=center;verticalAlign=middle;fontFamily=Liberation Sans;fontSize=14;fontStyle=0;fontColor=#172632;fillColor=#FFFFFF;strokeColor=none;strokeWidth=1.4;dashed=0;" vertex="1" parent="1">
           <mxGeometry as="geometry" x="154" y="217" width="468" height="21" />
         </mxCell>
         <mxCell id="c17" style="edgeStyle=none;rounded=0;html=0;strokeColor=#688290;strokeWidth=1;dashed=1;startArrow=none;endArrow=none;startFill=1;endFill=1;" edge="1" parent="1">
@@ -86,7 +86,7 @@
             <mxPoint as="targetPoint" x="119" y="291" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="c20" value="file-error · descartar la copia incompleta" style="rounded=0;whiteSpace=wrap;html=0;align=center;verticalAlign=middle;fontFamily=Liberation Sans;fontSize=15;fontStyle=0;fontColor=#172632;fillColor=#FFFFFF;strokeColor=none;strokeWidth=1.4;dashed=0;" vertex="1" parent="1">
+        <mxCell id="c20" value="error / cancelar · descartar copia incompleta" style="rounded=0;whiteSpace=wrap;html=0;align=center;verticalAlign=middle;fontFamily=Liberation Sans;fontSize=14;fontStyle=0;fontColor=#172632;fillColor=#FFFFFF;strokeColor=none;strokeWidth=1.4;dashed=0;" vertex="1" parent="1">
           <mxGeometry as="geometry" x="154" y="270" width="468" height="21" />
         </mxCell>
       </root>

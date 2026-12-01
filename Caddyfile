@@ -1,5 +1,4 @@
 {
-    debug
     default_sni {$LAN_IP}
 }
 (rutas_mensajero) {
