@@ -3,6 +3,8 @@
 Laboratorio de Sistemas Distribuidos de la Universidad Tecnológica de Pereira. Dos personas pueden conversar por texto, hacer una videollamada y enviarse archivos desde el navegador. El despliegue probado usa un Mac como anfitrión y un teléfono Android conectado a la misma Wi-Fi.
 
 - **David Leonardo Aguirre Sanchez**
+- **Video de demostración (YouTube):** https://youtu.be/2Ba4y5EFY4Y
+- **Video de demostración (Google Drive):** https://drive.google.com/file/d/1DnheNhFRd6o7-8B2RBF7QWfszraC-xcL/view?usp=sharing
 
 ---
 
@@ -20,6 +22,7 @@ Cuando se establece la conexión WebRTC, los navegadores intercambian audio y vi
 - [x] **Fase 2: Primer avance sin interfaz** — Despliegue reproducible de los dos nodos, red virtual con resolución por nombre y señalización demostrable desde consola.
 - [x] **Fase 3: Interfaz, medios y archivos** — Interfaz web con chat, videollamada bidireccional, control de micrófono/cámara, transferencia de archivos (≥ 20 MB) y manejo de errores.
 - [x] **Documento final y UML actualizados** — Manual técnico, manual de usuario y explicación de la arquitectura final en `docs/Documento_Final_Mensajero_WebRTC.pdf`.
+- [x] **Video de demostración** — Disponible en [YouTube](https://youtu.be/2Ba4y5EFY4Y).
 - [ ] **RETO (Opcional):** Videollamada grupal (≥ 4 participantes) y compartir pantalla.
 
 ---
